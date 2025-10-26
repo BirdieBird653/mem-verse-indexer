@@ -1,0 +1,284 @@
+openapi: 3.0.1
+info:
+  title: Ton Fun Indexer API
+  version: 0.0.1
+
+servers:
+  - url: http://localhost:8080
+
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+    CoinMetadata:
+      type: object
+      properties:
+        name:
+          type: string
+        symbol:
+          type: string
+        decimals:
+          type: integer
+        image:
+          type: string
+        description:
+          type: string
+        socialLinks:
+          type: array
+          items:
+            type: string
+      required:
+        - name
+        - symbol
+        - decimals
+        - image
+        - description
+    Coin:
+      type: object
+      properties:
+        address:
+          type: string
+        authorAddress:
+          type: string
+        bclSupply:
+          type: string
+        createdAt:
+          type: integer
+          format: int64
+        id:
+          type: string
+        lastTradeDate:
+          type: integer
+          format: int64
+        liqSupply:
+          type: string
+        metadata:
+          $ref: '#/components/schemas/CoinMetadata'
+        referral:
+          type: string
+        routerAddress:
+          type: string
+        tonLiqCollected:
+          type: string
+        totalSupply:
+          type: string
+        tradingCloseFee:
+          type: string
+        tradingEnabled:
+          type: boolean
+      required:
+        - address
+        - authorAddress
+        - bclSupply
+        - createdAt
+        - id
+        - lastTradeDate
+        - liqSupply
+        - metadata
+        - referral
+        - routerAddress
+        - tonLiqCollected
+        - totalSupply
+        - tradingCloseFee
+        - tradingEnabled
+    BclEvent: {}
+    Event:
+      type: object
+      properties:
+        coinAddress:
+          type: string
+        event:
+          $ref: '#/components/schemas/BclEvent'
+        id:
+          type: string
+        lt:
+          type: string
+        queryId:
+          type: string
+        txHash:
+          type: string
+        txUtime:
+          type: integer
+          format: int64
+      required:
+        - coinAddress
+        - event
+        - id
+        - lt
+        - queryId
+        - txHash
+        - txLt
+        - txUtime
+
+paths:
+  /getCoin/{address}:
+    get:
+      summary: Get coin by address
+      operationId: getCoin
+      parameters:
+        - name: address
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Coin'
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /getCoins:
+    get:
+      summary: Get coins
+      operationId: getCoins
+      parameters:
+        - name: after
+          in: query
+          schema:
+            type: string
+        - name: first
+          in: query
+          schema:
+            type: integer
+            format: int32
+        - name: reverse
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  cursor:
+                    type: string
+                    nullable: true
+                  endCursor:
+                    type: string
+                    nullable: true
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Coin'
+                required:
+                  - cursor
+                  - endCursor
+                  - items
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /getCoinEvents/{address}:
+    get:
+      summary: Get coin events
+      operationId: getCoinEvents
+      parameters:
+        - name: address
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: after
+          in: query
+          schema:
+            type: string
+        - name: first
+          in: query
+          schema:
+            type: integer
+            format: int32
+        - name: reverse
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  cursor:
+                    type: string
+                    nullable: true
+                  endCursor:
+                    type: string
+                    nullable: true
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Event'
+                required:
+                  - cursor
+                  - endCursor
+                  - items
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /getServerEvents:
+    get:
+      summary: Get server events
+      operationId: getServerEvents
+      parameters:
+        - name: after
+          in: query
+          schema:
+            type: string
+        - name: first
+          in: query
+          schema:
+            type: integer
+            format: int32
+        - name: reverse
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  cursor:
+                    type: string
+                    nullable: true
+                  endCursor:
+                    type: string
+                    nullable: true
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Event'
+                required:
+                  - cursor
+                  - endCursor
+                  - items
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
